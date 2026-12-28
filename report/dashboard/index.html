@@ -1,0 +1,345 @@
+<meta name="dash-one-writer">
+<style>
+.md { font-family: var(--font-anthropic-sans); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.md-head h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; text-wrap: balance; }
+.md-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: var(--cds-gap-xs) 0 0; }
+.md-take { margin: var(--cds-gap-sm) 0 0; font-size: var(--cds-font-size-body); }
+.md-tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); }
+.md-tab { font: inherit; font-weight: var(--cds-font-weight-medium); background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: var(--cds-pad-sm) var(--cds-pad-md); color: var(--color-fg-muted); cursor: pointer; }
+.md-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); }
+.md-chips { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); min-height: 1.75rem; }
+.md-chip { font: inherit; font-size: var(--cds-font-size-caption); padding: 3px 12px; border-radius: 999px; border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+.md-chip[aria-pressed="true"] { background: var(--color-fg); border-color: var(--color-fg); color: var(--color-bg); }
+.md-chip:focus-visible, .md-tab:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.md-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: var(--cds-gap-md); }
+.md-tile, .md-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; }
+.md-tile p { margin: 0; }
+.md-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+.md-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; margin: var(--cds-gap-xs) 0 !important; }
+.md-note { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.md h2 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0 0 var(--cds-gap-xs); }
+.md-deals { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--cds-gap-md); margin-top: var(--cds-gap-md); }
+.md-deal { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.md-deal .st { font-weight: var(--cds-font-weight-medium); display: flex; gap: var(--cds-gap-xs); align-items: baseline; flex-wrap: wrap; }
+.md-pill { font-size: var(--cds-font-size-caption); font-weight: 400; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 0 8px; }
+.md-deal .pr { font-family: var(--font-anthropic-serif); font-size: var(--cds-font-size-heading); font-variant-numeric: tabular-nums; margin-top: var(--cds-gap-xs); }
+.md-deal .pr s { font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin-left: var(--cds-gap-xs); }
+.md-deal .sm { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); overflow-wrap: anywhere; }
+.md-scroll { overflow: auto; max-height: 34rem; margin-top: var(--cds-gap-sm); }
+.md table { width: 100%; border-collapse: collapse; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.md th, .md td { text-align: left; padding: var(--cds-pad-xs) var(--cds-pad-sm); border-bottom: 1px solid var(--color-border-line); vertical-align: top; }
+.md th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); position: sticky; top: 0; background: var(--color-panel); }
+.md .num { text-align: right; white-space: nowrap; }
+.md tr.out td { color: var(--color-fg-muted); }
+.md td a { color: inherit; }
+.md-deal a { color: inherit; }
+.md .yes { color: var(--color-ok); font-weight: var(--cds-font-weight-medium); }
+.md .warn { color: var(--color-warn); }
+.md-tools { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md); align-items: center; margin-top: var(--cds-gap-sm); }
+.md-tools input[type="search"] { font: inherit; font-size: var(--cds-font-size-caption); padding: 4px 8px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-bg); color: var(--color-fg); flex: 1 1 12rem; min-width: 0; }
+.md-tools label { font-size: var(--cds-font-size-caption); display: flex; gap: var(--cds-gap-xs); align-items: center; }
+.md-rules { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--cds-gap-xs); max-width: 72ch; }
+.md [data-dash-source-state=refreshing] { opacity: .5; transition: opacity var(--cds-dur-slow); }
+.md [data-dash-source-state=empty] { color: transparent; }
+@media (max-width: 640px) { .md .wide { display: none; } }
+</style>
+
+<div class="md">
+  <header class="md-head" id="top">
+    <h1>Monster deals · week <span data-draw="week" data-source="scan" data-field="week" data-row="0">—</span></h1>
+    <p class="md-sub"><span data-draw="start" data-source="scan" data-field="week_start" data-row="0">—</span> – <span data-draw="end" data-source="scan" data-field="week_end" data-row="0">—</span> · within <span data-draw="radius" data-source="scan" data-field="radius_km" data-row="0">—</span> km of <span data-draw="zip" data-source="scan" data-field="zip" data-row="0">—</span> (Vestfold) · scanned <span data-draw="scanned" data-source="scan" data-field="scanned_at" data-row="0">—</span></p>
+    <p class="md-take">Cheapest <span data-draw="t-flavor">—</span> right now: <b data-draw="t-store" data-source="by_flavor" data-field="cheapest_store" data-where="flavor=All">—</b> at <b data-draw="t-price" data-source="by_flavor" data-field="cheapest_per_can" data-where="flavor=All">—</b> per can.</p>
+  </header>
+
+  <div class="md-tabs" role="tablist">
+    <button class="md-tab" type="button" role="tab" id="tab-deals" aria-controls="deals" aria-selected="true">Deals</button>
+    <button class="md-tab" type="button" role="tab" id="tab-sources" aria-controls="sources" aria-selected="false">Data sources</button>
+  </div>
+
+  <div class="md-chips" id="flavors" role="group" aria-label="Flavor" data-draw="chips" data-source="by_flavor"></div>
+
+  <section class="md-page md" id="deals">
+    <div class="md-tiles">
+      <div class="md-tile" id="tile-deals">
+        <p class="md-label">Deals this week</p>
+        <p class="md-big" data-draw="k-deals" data-source="by_flavor" data-field="deals" data-where="flavor=All">—</p>
+        <p class="md-note">Flyer offers, plus chain prices at least 8% under their usual price</p>
+      </div>
+      <div class="md-tile" id="tile-cheapest">
+        <p class="md-label">Cheapest per 0.5 l can</p>
+        <p class="md-big" data-draw="k-cheap" data-source="by_flavor" data-field="cheapest_per_can" data-where="flavor=All">—</p>
+        <p class="md-note"><span data-draw="k-store" data-source="by_flavor" data-field="cheapest_store" data-where="flavor=All">—</span> · <span data-draw="k-product" data-source="by_flavor" data-field="cheapest_product" data-where="flavor=All">—</span></p>
+      </div>
+      <div class="md-tile" id="tile-prices">
+        <p class="md-label">Current prices compared</p>
+        <p class="md-big" data-draw="k-prices" data-source="by_flavor" data-field="prices" data-where="flavor=All">—</p>
+        <p class="md-note">Flyer offers and chain prices updated in the last <span data-draw="maxage" data-source="scan" data-field="max_age_days" data-row="0">—</span> days</p>
+      </div>
+    </div>
+
+    <div class="md-card" id="deal-list">
+      <h2>On sale this week</h2>
+      <p class="md-note">Mixed-flavor offers show under every flavor, since yours may be part of them.</p>
+      <p class="md-note md-empty" hidden>No deals for this flavor this week. The cheapest regular prices are below.</p>
+      <div class="md-deals" data-draw="dealcards" data-source="prices"></div>
+    </div>
+
+    <div class="md-card" id="top10">
+      <h2>Top 10 cheapest per can</h2>
+      <p class="md-note">Single 0.5 l cans and multipacks of them, priced per can. Prices are without pant.</p>
+      <div class="md-scroll">
+        <table data-source="ranked" data-row-key="key">
+          <thead><tr>
+            <th data-field="rank">#</th><th data-field="store">Store</th><th data-field="product">Product</th>
+            <th class="num" data-field="per_can">Per can</th><th class="num" data-field="price">Price</th>
+            <th data-field="deal">Deal</th><th class="wide" data-field="updated">Updated</th>
+          </tr></thead>
+          <tbody data-draw="toprows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="md-page md" id="sources" hidden>
+    <div class="md-card" id="rules">
+      <h2>Where the prices come from</h2>
+      <ul class="md-rules">
+        <li><b>Flyers (eTilbudsavis):</b> this week's store flyers within <span data-draw="radius2" data-source="scan" data-field="radius_km" data-row="0">—</span> km of <span data-draw="zip2" data-source="scan" data-field="zip" data-row="0">—</span>, searched for "monster", "energidrikk" and "energy". Every flyer offer counts as a deal. Product names link to the flyer.</li>
+        <li><b>Chain prices (Kassalapp):</b> each chain's online shop price, with its price history. A price counts as a deal when it is at least 8% under its usual price, which is the most common price in its history. The local store can differ from the online price.</li>
+        <li><b>Outdated prices are left out:</b> a chain price not updated in the last <span data-draw="maxage2" data-source="scan" data-field="max_age_days" data-row="0">—</span> days is not used. The per-store table shows which chains are current.</li>
+        <li><b>Flavor</b> comes from the product name. Products with the same barcode (EAN) get the same flavor in every store. A name that doesn't say the flavor is marked "Unclear flavor" and only shows under All.</li>
+        <li><b>Updates:</b> by hand. Ask Claude to re-run the scanner on your PC and upload the result.</li>
+      </ul>
+    </div>
+
+    <div class="md-card" id="per-store">
+      <h2>Per store</h2>
+      <p class="md-note">How many Monster prices each store had, and how many were current enough to use.</p>
+      <div class="md-scroll">
+        <table data-source="by_store" data-row-key="source,store">
+          <thead><tr>
+            <th data-field="source">Source</th><th data-field="store">Store</th><th class="num" data-field="products">Products</th>
+            <th class="num" data-field="used">Used</th><th class="num" data-field="excluded">Left out</th><th data-field="newest">Newest price</th>
+          </tr></thead>
+          <tbody data-draw="storerows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="md-card" id="all-prices">
+      <h2>All prices checked</h2>
+      <p class="md-note">Every price the scanner looked at. Click a product to open the store page or flyer.</p>
+      <div class="md-tools">
+        <input type="search" class="md-search" id="price-search" placeholder="Search store, product or barcode" aria-label="Search prices">
+        <label for="show-out"><input type="checkbox" class="md-showout" id="show-out" checked> Show left-out prices</label>
+      </div>
+      <div class="md-scroll">
+        <table data-source="prices" data-row-key="id">
+          <thead><tr>
+            <th data-field="store">Store</th><th data-field="product">Product</th><th class="wide" data-field="flavor">Flavor</th>
+            <th class="num" data-field="per_can">Per can</th><th class="num" data-field="price">Price</th>
+            <th class="wide" data-field="updated">Updated</th><th class="wide" data-field="ref">Ref</th><th data-field="status">Status</th>
+          </tr></thead>
+          <tbody data-draw="allrows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+dash.calc('by_flavor', {
+  title: 'Per flavor summary',
+  description: 'For All and each flavor: current prices, deals this week (mixed-flavor offers count for every flavor) and the cheapest 0.5 l can.',
+  inputs: ['prices'],
+  fn: (prices) => {
+    const MIXED = 'Mixed / any flavor', UNCLEAR = 'Unclear flavor', PINNED = ['Ultra White', 'Ultra Ruby Red'];
+    const used = prices.filter((p) => p.used);
+    const count = (f) => used.filter((p) => p.flavor === f).length;
+    const pin = (f) => (PINNED.includes(f) ? PINNED.indexOf(f) : PINNED.length);
+    const names = [...new Set(used.map((p) => p.flavor))].filter((f) => f !== MIXED && f !== UNCLEAR);
+    names.sort((a, b) => pin(a) - pin(b) || count(b) - count(a) || a.localeCompare(b));
+    return ['All', ...names].map((flavor, order) => {
+      const mine = used.filter((p) => flavor === 'All' || p.flavor === flavor);
+      const deals = used.filter((p) => p.deal && (flavor === 'All' || p.flavor === flavor || p.flavor === MIXED));
+      const best = mine.filter((p) => p.half_liter && p.per_can != null).sort((a, b) => a.per_can - b.per_can)[0];
+      return { flavor, order, prices: mine.length, deals: deals.length,
+        cheapest_per_can: best ? best.per_can : null, cheapest_store: best ? best.store : null, cheapest_product: best ? best.product : null };
+    });
+  },
+});
+
+dash.calc('ranked', {
+  title: 'Top 10 per flavor',
+  description: 'The 10 cheapest current 0.5 l prices per can for All and for each flavor, one row per store and product.',
+  inputs: ['prices', 'by_flavor'],
+  fn: (prices, by_flavor) => {
+    const cans = prices.filter((p) => p.used && p.half_liter && p.per_can != null).sort((a, b) => a.per_can - b.per_can);
+    const out = [];
+    by_flavor.forEach((g) => {
+      const seen = new Set();
+      cans.filter((p) => g.flavor === 'All' || p.flavor === g.flavor)
+        .filter((p) => { const k = p.store + '|' + p.product.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+        .slice(0, 10)
+        .forEach((p, i) => out.push({ key: g.flavor + '|' + p.id, flavor: g.flavor, rank: i + 1, id: p.id, store: p.store,
+          product: p.product, per_can: p.per_can, price: p.price, deal: p.deal ? 'Deal' : '', updated: p.updated, url: p.url }));
+    });
+    return out;
+  },
+});
+
+dash.calc('by_store', {
+  title: 'Prices per store',
+  description: 'Per source and store: products found, how many were current enough to use, how many were left out, and the newest price date.',
+  inputs: ['prices'],
+  fn: (prices) => {
+    const groups = d3.groups(prices, (p) => p.source, (p) => p.store);
+    return groups.flatMap(([source, stores]) => stores.map(([store, ps]) => ({
+      source, store, products: ps.length, used: ps.filter((p) => p.used).length,
+      excluded: ps.filter((p) => !p.used).length, newest: d3.max(ps, (p) => p.updated) || '',
+    }))).sort((a, b) => a.source.localeCompare(b.source) || b.used - a.used || a.store.localeCompare(b.store));
+  },
+});
+</script>
+
+<script>
+(() => {
+  const MIXED = 'Mixed / any flavor';
+  const nok = new Intl.NumberFormat('nb-NO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const kr = (x) => (x == null || x === '' ? '—' : nok.format(Number(x)) + ' kr');
+  const flavor = () => dash.params().flavor || 'All';
+  const ok = (id) => { const d = dash.data(id); return d.status === 'ok' ? d.data : null; };
+  const scan = () => (ok('scan') || [])[0];
+  const flavorRow = () => (ok('by_flavor') || []).find((r) => r.flavor === flavor());
+  const safeUrl = (u) => (/^https:\/\//.test(u || '') ? u : null);
+  const day = (s) => (s ? s.slice(8, 10) + '.' + s.slice(5, 7) : '');
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const linkTo = (text, url) => {
+    const u = safeUrl(url);
+    if (!u) return document.createTextNode(text);
+    const a = el('a', null, text); a.href = u; a.target = '_blank'; a.rel = 'noopener'; return a;
+  };
+  const cell = (content, cls) => { const td = el('td', cls); td.append(typeof content === 'string' ? content : content); return td; };
+
+  // Tabs
+  const show = (name) => {
+    document.querySelectorAll('.md-tab').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('aria-controls') === name)));
+    document.querySelectorAll('.md-page').forEach((s) => { s.hidden = s.id !== name; });
+    dash.setLink(name);
+  };
+  document.querySelectorAll('.md-tab').forEach((b) => b.addEventListener('click', () => show(b.getAttribute('aria-controls'))));
+  if (location.hash === '#sources') show('sources');
+
+  // Scan details
+  const scanDraw = (name, f) => dash.draw(name, (e) => { const s = scan(); e.textContent = s ? f(s) : '—'; });
+  scanDraw('week', (s) => String(s.week));
+  scanDraw('start', (s) => day(s.week_start));
+  scanDraw('end', (s) => day(s.week_end) + '.' + s.week_end.slice(0, 4));
+  ['radius', 'radius2'].forEach((n) => scanDraw(n, (s) => String(s.radius_km)));
+  ['zip', 'zip2'].forEach((n) => scanDraw(n, (s) => String(s.zip)));
+  ['maxage', 'maxage2'].forEach((n) => scanDraw(n, (s) => String(s.max_age_days)));
+  scanDraw('scanned', (s) => new Date(s.scanned_at).toLocaleString('nb-NO', { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }));
+
+  // Figures for the chosen flavor
+  const flavorDraw = (name, f) => dash.draw(name, (e) => {
+    e.setAttribute('data-where', 'flavor=' + encodeURIComponent(flavor()));
+    const r = flavorRow();
+    e.textContent = r ? f(r) : '—';
+  });
+  flavorDraw('k-deals', (r) => String(r.deals));
+  flavorDraw('k-prices', (r) => String(r.prices));
+  ['k-cheap', 't-price'].forEach((n) => flavorDraw(n, (r) => kr(r.cheapest_per_can)));
+  ['k-store', 't-store'].forEach((n) => flavorDraw(n, (r) => r.cheapest_store || '—'));
+  flavorDraw('k-product', (r) => r.cheapest_product || '—');
+  dash.draw('t-flavor', (e) => { e.textContent = flavor() === 'All' ? 'Monster' : flavor(); });
+
+  // Flavor chips
+  dash.draw('chips', (e) => {
+    const rows = ok('by_flavor');
+    if (!rows) { e.textContent = '—'; return; }
+    const cur = flavor();
+    e.replaceChildren(...rows.slice().sort((a, b) => a.order - b.order).map((r) => {
+      const b = el('button', 'md-chip', r.flavor);
+      b.type = 'button';
+      b.setAttribute('aria-pressed', String(r.flavor === cur));
+      b.addEventListener('click', () => dash.setParams({ flavor: r.flavor === 'All' ? null : r.flavor }));
+      return b;
+    }));
+  });
+
+  // Deal cards
+  dash.draw('dealcards', (e) => {
+    const rows = ok('prices');
+    const empties = document.querySelectorAll('.md-empty');
+    if (!rows) { e.textContent = '—'; empties.forEach((x) => { x.hidden = true; }); return; }
+    const f = flavor();
+    const deals = rows.filter((p) => p.used && p.deal && (f === 'All' || p.flavor === f || p.flavor === MIXED))
+      .sort((a, b) => (a.per_can ?? 1e9) - (b.per_can ?? 1e9));
+    empties.forEach((x) => { x.hidden = deals.length > 0; });
+    e.replaceChildren(...deals.map((p) => {
+      const c = el('div', 'md-deal');
+      const st = el('div', 'st', p.store);
+      st.append(el('span', 'md-pill', p.flavor));
+      const name = el('div');
+      name.append(linkTo(p.product, p.url));
+      const pr = el('div', 'pr', kr(p.price));
+      if (p.usual_price) pr.append(el('s', null, kr(p.usual_price)));
+      c.append(st, name);
+      if (p.details) c.append(el('div', 'sm', p.details));
+      c.append(pr);
+      if (p.per_can != null) c.append(el('div', 'sm', '≈ ' + kr(p.per_can) + ' per can'));
+      if (p.valid) c.append(el('div', 'sm', 'Valid ' + p.valid));
+      c.append(el('div', 'sm', [p.where, p.source === 'Flyer' ? 'Flyer' : 'Chain price'].filter(Boolean).join(' · ')));
+      return c;
+    }));
+  });
+
+  // Top 10
+  dash.draw('toprows', (tb) => {
+    const rows = ok('ranked');
+    if (!rows) { tb.replaceChildren(); return; }
+    const f = flavor();
+    tb.replaceChildren(...rows.filter((r) => r.flavor === f).map((r) => {
+      const tr = el('tr');
+      tr.dataset.key = r.key;
+      tr.append(cell(String(r.rank)), cell(r.store), cell(linkTo(r.product, r.url)), cell(kr(r.per_can), 'num'),
+        cell(kr(r.price), 'num'), cell(r.deal, 'yes'), cell(r.updated, 'wide'));
+      return tr;
+    }));
+  });
+
+  // Per store
+  dash.draw('storerows', (tb) => {
+    const rows = ok('by_store');
+    if (!rows) { tb.replaceChildren(); return; }
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = el('tr', r.used ? null : 'out');
+      tr.dataset.key = encodeURIComponent(r.source) + ',' + encodeURIComponent(r.store);
+      tr.append(cell(r.source), cell(r.store), cell(String(r.products), 'num'), cell(String(r.used), 'num'),
+        cell(String(r.excluded), r.excluded ? 'num warn' : 'num'), cell(r.newest));
+      return tr;
+    }));
+  });
+
+  // All prices
+  dash.draw('allrows', (tb) => {
+    const rows = ok('prices');
+    if (!rows) { tb.replaceChildren(); return; }
+    const f = flavor();
+    const q = [...document.querySelectorAll('.md-search')].map((i) => i.value.toLowerCase().trim()).join(' ').trim();
+    const showOut = [...document.querySelectorAll('.md-showout')].every((c) => c.checked);
+    const list = rows.filter((p) => (f === 'All' || p.flavor === f) && (showOut || p.used) &&
+      (!q || [p.store, p.product, p.flavor, p.ref].join(' ').toLowerCase().includes(q)))
+      .sort((a, b) => (b.used - a.used) || a.store.localeCompare(b.store) || a.product.localeCompare(b.product));
+    tb.replaceChildren(...list.map((p) => {
+      const tr = el('tr', p.used ? null : 'out');
+      tr.dataset.key = p.id;
+      tr.append(cell(p.store), cell(linkTo(p.product, p.url)), cell(p.flavor, 'wide'), cell(kr(p.per_can), 'num'),
+        cell(kr(p.price), 'num'), cell(p.updated, 'wide'), cell(p.ref, 'wide'), cell(p.status, p.used ? null : 'warn'));
+      return tr;
+    }));
+  });
+  document.querySelectorAll('.md-search').forEach((i) => i.addEventListener('input', () => dash.draw('allrows')));
+  document.querySelectorAll('.md-showout').forEach((c) => c.addEventListener('change', () => dash.draw('allrows')));
+})();
+</script>

@@ -1,0 +1,13 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Made by each run
+__pycache__/
+logs/
+report/*.json
+report/index.html
+report/dashboard/monster-*.json
+
+.claude/settings.local.json
