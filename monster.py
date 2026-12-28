@@ -71,6 +71,7 @@ VARIANTS = [
     ("Ultra Watermelon", ["watermelon"]),
     ("Ultra Rosa", ["rosa"]),
     ("Strawberry Shot", ["strawberry shot"]),
+    ("Strawberry Lemonade", ["strawberry lemonade"]),
     ("Ultra Strawberry", ["strawberry"]),
     ("Ultra Peachy Keen", ["peachy"]),
     ("Ultra Ruby Red", ["ruby", "fantasy red"]),
