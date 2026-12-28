@@ -151,8 +151,6 @@ def load_config():
     for k in cfg:
         if os.environ.get(k):
             cfg[k] = os.environ[k].strip()
-    if not cfg["KASSAL_API_KEY"]:
-        sys.exit("KASSAL_API_KEY is missing. Set it in .env or as an environment variable.")
     return cfg
 
 
@@ -299,7 +297,8 @@ def parse_volume(name):
 
 
 def kassal_products(cfg):
-    headers = {"Authorization": f"Bearer {cfg['KASSAL_API_KEY']}"}
+    # In a cloud session the key is a network secret: the proxy adds the header, and we never see it.
+    headers = {"Authorization": f"Bearer {cfg['KASSAL_API_KEY']}"} if cfg["KASSAL_API_KEY"] else {}
     max_age = int(cfg.get("MAX_PRICE_AGE_DAYS", 7))
     items, seen = [], set()
     for page in range(1, 6):
@@ -613,7 +612,8 @@ def main():
     try:
         chain = kassal_products(cfg)
     except Exception as e:
-        errors.append(f"Kassalapp failed: {e}")
+        hint = "" if cfg["KASSAL_API_KEY"] else " (no key in .env; in the cloud, add a network secret for kassal.app)"
+        errors.append(f"Kassalapp failed: {e}{hint}")
     for e in errors:
         log(e)
 

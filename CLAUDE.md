@@ -37,8 +37,13 @@ Don't change the dashboard page itself unless asked.
 - Every flyer offer is a deal. A chain price is a deal when it is at most 92 % of its usual price.
 - Price age comes from Kassalapp's `price_history`, never from `updated_at`: that one changes without a new price.
 - Prices older than 7 days are excluded, and shown as excluded under Data sources.
-- `KASSAL_API_KEY` comes from `.env` or the environment. Never print it or commit it.
+- The Kassalapp key comes from `.env` on a PC, and from a network secret in the cloud. Never print it, commit it or ask for it in chat.
 
 ## Running in the cloud
 
-The environment needs the variable `KASSAL_API_KEY`, and network access to `kassal.app` and `squid-api.tjek.com`.
+The cloud environment needs:
+
+- a **network secret** for the website `kassal.app`, type Bearer (header `Authorization`, prefix `Bearer`)
+- `squid-api.tjek.com` under allowed domains
+
+The scanner then runs without a key of its own: the proxy adds it to the requests. `KASSAL_API_KEY` is not set there, and that is fine.
