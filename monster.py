@@ -20,6 +20,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from collections import Counter
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from pathlib import Path
@@ -71,6 +72,7 @@ VARIANTS = [
     ("Ultra Watermelon", ["watermelon"]),
     ("Ultra Rosa", ["rosa"]),
     ("Strawberry Shot", ["strawberry shot"]),
+    ("Strawberry Lemonade", ["strawberry lemonade"]),
     ("Ultra Strawberry", ["strawberry"]),
     ("Ultra Peachy Keen", ["peachy"]),
     ("Ultra Ruby Red", ["ruby", "fantasy red"]),
@@ -296,6 +298,15 @@ def parse_volume(name):
     return 1, None
 
 
+def usual_price(history):
+    """The highest price seen at least 3 times. Not the most common price: the history is short, so a
+    discount that lasts a few weeks would become the usual price and stop counting as a deal."""
+    if len(history) < 3:
+        return None
+    repeated = [price for price, n in Counter(history).items() if n >= 3]
+    return max(repeated) if repeated else statistics.mode(history)
+
+
 def kassal_products(cfg):
     # In a cloud session the key is a network secret: the proxy adds the header, and we never see it.
     headers = {"Authorization": f"Bearer {cfg['KASSAL_API_KEY']}"} if cfg["KASSAL_API_KEY"] else {}
@@ -314,7 +325,7 @@ def kassal_products(cfg):
             liters = liters or 0.5
             price = p["current_price"]
             history = [h["price"] for h in (p.get("price_history") or []) if h.get("price")]
-            normal = statistics.mode(history) if len(history) >= 3 else None
+            normal = usual_price(history)
             on_sale = normal is not None and price <= normal * 0.92
             # When the price was last seen: the newest price history entry. Not updated_at, which also
             # changes when only the product info is refreshed and can make an old price look current.
@@ -412,7 +423,7 @@ def sources_html(cfg, items):
 <h2>Where the prices come from</h2>
 <ul class="rules">
 <li><b>Flyers (eTilbudsavis / Tjek):</b> searches the weekly flyers for stores within {cfg["RADIUS_KM"]} km of {cfg["ZIP_CODE"]} for "monster", "energidrikk" and "energy". Every flyer hit counts as a deal. Click a product to open the flyer.</li>
-<li><b>Chain prices (Kassalapp):</b> the chains' online shop prices, with price history. It's a deal when the price is at least 8% below its usual price (the most common price in the history).
+<li><b>Chain prices (Kassalapp):</b> the chains' online shop prices, with price history. It's a deal when the price is at least 8% below its usual price (the highest price seen at least 3 times in the history).
 Prices not updated in the last {cfg.get("MAX_PRICE_AGE_DAYS", 7)} days are <b>excluded</b>, since Kassalapp no longer tracks some chains (e.g. Coop, KIWI, REMA).</li>
 <li><b>Flavor</b> is read from the product name. Products with the same barcode (EAN) get the same flavor across stores. If the name doesn't say which flavor it is, it's marked "{UNCLEAR}" and only shows under All.</li>
 <li>Prices are without pant. The chain's online price can differ from your local store.</li>
